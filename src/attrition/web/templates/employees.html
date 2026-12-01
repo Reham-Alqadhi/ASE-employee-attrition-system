@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import band_chip, percent %}
+
+{% block heading %}Employees{% endblock %}
+{% block lede %}
+  <p>{{ rows|length }} record{{ '' if rows|length == 1 else 's' }} you are permitted to see.</p>
+{% endblock %}
+
+{% block headaction %}
+  {% if is_hr %}<a class="btn" href="/employees/new">Add employee</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+
+  <form class="toolbar" method="get" action="/employees" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search name, number or department"
+           aria-label="Search employees">
+    <select name="band" aria-label="Filter by risk band">
+      <option value="">All risk bands</option>
+      {% for option in ['High', 'Medium', 'Low', 'Not assessed'] %}
+        <option value="{{ option }}" {% if band == option %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn--quiet" type="submit">Apply</button>
+    {% if q or band %}<a class="btn btn--quiet" href="/employees">Clear</a>{% endif %}
+  </form>
+
+  {% if rows %}
+    <div class="panel__body panel__body--flush">
+      <table>
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Department</th>
+            <th>Role</th>
+            <th class="num">Risk</th>
+            <th>Band</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>
+                <a class="rowlink" href="/employees/{{ row.employee_id }}">{{ row.full_name }}</a>
+                <span class="sub">{{ row.employee_no }}</span>
+              </td>
+              <td>{{ row.department }}</td>
+              <td>{{ row.job_role }}</td>
+              <td class="num">{{ percent(row.probability) }}</td>
+              <td>{{ band_chip(row.band) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <b>No records match</b>
+      {% if q or band %}Change the search or clear the filters.
+      {% elif is_hr %}Import a spreadsheet or add the first employee.
+      {% else %}No employees have been added for your department yet.{% endif %}
+    </div>
+  {% endif %}
+
+</section>
+{% endblock %}

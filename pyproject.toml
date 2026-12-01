@@ -1,0 +1,17 @@
+[project]
+name = "attrition-system"
+version = "1.0.0"
+description = "Employee Attrition Prediction System - CS6180 Advanced Software Engineering"
+requires-python = ">=3.10"   # the container image ships 3.11; CI uses the runner's Python
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]

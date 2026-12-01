@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import percent %}
+
+{% block heading %}Insights{% endblock %}
+{% block lede %}
+  <p>
+    Average attrition risk by group, so a pattern that affects a whole team is visible
+    before it is read one employee at a time.
+  </p>
+{% endblock %}
+
+{% block headaction %}
+  <div class="formrow">
+    <a class="btn {{ 'btn--quiet' if dimension != 'department' }}"
+       href="/insights?dimension=department">By department</a>
+    <a class="btn {{ 'btn--quiet' if dimension != 'job_role' }}"
+       href="/insights?dimension=job_role">By job role</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel__head">
+    <h2>{{ 'Departments' if dimension == 'department' else 'Job roles' }}</h2>
+    <p>Highest average risk first</p>
+  </div>
+
+  {% if groups %}
+    <div class="panel__body panel__body--flush">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'Department' if dimension == 'department' else 'Job role' }}</th>
+            <th class="num">Employees</th>
+            <th class="num">At high risk</th>
+            <th class="num">Average risk</th>
+            <th style="width: 34%">&nbsp;</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for group in groups %}
+            {% set average = group.average_probability %}
+            <tr>
+              <td><strong>{{ group.group }}</strong></td>
+              <td class="num">{{ group.employees }}</td>
+              <td class="num">{{ group.high_risk }}</td>
+              <td class="num">{{ percent(average) }}</td>
+              <td>
+                {% if average is not none %}
+                  {% set tone = 'high' if average >= 0.6 else ('medium' if average >= 0.3 else 'low') %}
+                  <div class="gbar gbar--{{ tone }}"
+                       style="width: {{ (average / (widest or 1) * 100)|round(1) }}%"></div>
+                {% else %}
+                  <span class="sub" style="margin:0">Not assessed</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <b>Nothing to compare yet</b>
+      Groups appear once employees have been added and assessed.
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

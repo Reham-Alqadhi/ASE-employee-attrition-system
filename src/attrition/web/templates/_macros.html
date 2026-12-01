@@ -1,0 +1,35 @@
+{# Small pieces reused across pages. #}
+
+{% macro band_chip(band) %}
+  {% if band %}
+    <span class="band band--{{ band|lower|replace(' ', '') }}">{{ band }}</span>
+  {% else %}
+    <span class="band band--none">Not assessed</span>
+  {% endif %}
+{% endmacro %}
+
+{% macro percent(value) %}{% if value is not none %}{{ '%.0f'|format(value * 100) }}%{% else %}&ndash;{% endif %}{% endmacro %}
+
+{# Diverging factor chart. A bar to the right raises the risk, a bar to the left
+   lowers it. Widths are relative to the strongest factor in the same result, so
+   the chart always uses its full width. #}
+{% macro factor_chart(factors) %}
+  {% set strongest = factors|map(attribute='weight')|max %}
+  <div class="factors">
+    {% for factor in factors %}
+      {% set width = (factor.weight / strongest * 48)|round(1) %}
+      <div class="factor">
+        <div class="factor__name">{{ factor.name }}</div>
+        <div class="factor__track">
+          <span class="factor__bar factor__bar--{{ 'up' if factor.direction == 'increases' else 'down' }}"
+                style="width: {{ width }}%"
+                title="{{ factor.name }} {{ factor.direction }} the risk"></span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="factor__axis" aria-hidden="true">
+    <div></div>
+    <div><span>lowers risk</span><span>raises risk</span></div>
+  </div>
+{% endmacro %}

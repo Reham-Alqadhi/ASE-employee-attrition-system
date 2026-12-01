@@ -1,0 +1,21 @@
+# act_runner configuration.
+# The job containers are attached to the same Docker network as Gitea, so that
+# "http://gitea:3000" resolves from inside a running job (checkout, API calls).
+log:
+  level: info
+
+runner:
+  capacity: 1
+  timeout: 30m
+  fetch_timeout: 5s
+  fetch_interval: 2s
+
+cache:
+  enabled: true
+
+container:
+  # must match the network name declared in docker-compose.gitea.yml
+  network: attrition-ci-net
+  privileged: false
+  valid_volumes:
+    - /var/run/docker.sock

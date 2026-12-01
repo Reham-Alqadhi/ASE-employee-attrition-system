@@ -1,0 +1,70 @@
+{# Shell shared by every signed-in page: navigation rail, page header, flash. #}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} &middot; Attrition Prediction System</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+<div class="shell">
+
+  <nav class="rail" aria-label="Sections">
+    <div class="rail__mark">
+      <b>Attrition Prediction</b>
+      <span>Human Resources</span>
+    </div>
+
+    {% set path = request.url.path %}
+    <div class="rail__nav">
+      <a class="rail__link" href="/"
+         {% if path == '/' %}aria-current="page"{% endif %}>Dashboard</a>
+      <a class="rail__link" href="/employees"
+         {% if path.startswith('/employees') %}aria-current="page"{% endif %}>Employees</a>
+      <a class="rail__link" href="/insights"
+         {% if path == '/insights' %}aria-current="page"{% endif %}>Insights</a>
+      <a class="rail__link" href="/export/risk-report.csv" download>Export report (CSV)</a>
+      {% if is_hr %}
+        <a class="rail__link" href="/import"
+           {% if path == '/import' %}aria-current="page"{% endif %}>Import data</a>
+        <a class="rail__link" href="/users"
+           {% if path == '/users' %}aria-current="page"{% endif %}>Accounts</a>
+      {% endif %}
+    </div>
+
+    <div class="rail__foot">
+      <div class="rail__who">{{ user.username }}</div>
+      <div class="rail__role">{{ role_label }}{% if user.department %} &ndash; {{ user.department }}{% endif %}</div>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="rail__signout" type="submit">Sign out</button>
+      </form>
+    </div>
+  </nav>
+
+  <main class="main">
+    <header class="pagehead">
+      <div class="pagehead__inner">
+        <div>
+          <h1>{% block heading %}{{ page_title }}{% endblock %}</h1>
+          {% block lede %}{% endblock %}
+        </div>
+        <div>{% block headaction %}{% endblock %}</div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      {% if flash %}
+        <p class="flash {% if flash.kind == 'error' %}flash--error{% endif %}" role="status">
+          {{ flash.text }}
+        </p>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+</div>
+</body>
+</html>

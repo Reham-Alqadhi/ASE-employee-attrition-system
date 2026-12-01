@@ -1,0 +1,7 @@
+# Configuration for bandit, the static application security scanner.
+#
+# Nothing is silenced globally. Where a finding is accepted, the reason is written as
+# a `# nosec` comment at that line so the decision is visible in review.
+
+exclude_dirs:
+  - tests

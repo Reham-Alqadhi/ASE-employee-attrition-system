@@ -1,0 +1,60 @@
+# Self-hosted Gitea with an Actions runner. Everything here is open source and local:
+# no cloud account and no paid service is required.
+#
+# The explicit network matters: the runner starts each job in a NEW container through
+# docker.sock. Unless those job containers join this same network, they cannot resolve the
+# host name "gitea" and the checkout step fails with "Could not resolve host: gitea".
+# runner-config.yaml puts them on this network.
+
+# No explicit project name: Compose keeps using the project you already created, so the
+# existing gitea-data volume (your account, repository and settings) is preserved.
+# The NETWORK name is fixed, because runner-config.yaml must refer to it by name.
+
+services:
+  gitea:
+    image: gitea/gitea:1.22
+    container_name: gitea
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      GITEA__server__ROOT_URL: "http://gitea:3000/"
+      GITEA__server__SSH_PORT: "2222"
+      GITEA__actions__ENABLED: "true"
+      GITEA__service__DISABLE_REGISTRATION: "false"
+    volumes:
+      - gitea-data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "3000:3000"
+      - "2222:22"
+    networks:
+      - gitea-net
+    restart: unless-stopped
+
+  runner:
+    image: gitea/act_runner:0.2.11
+    container_name: gitea-runner
+    depends_on:
+      - gitea
+    environment:
+      CONFIG_FILE: /config/runner-config.yaml
+      GITEA_INSTANCE_URL: "http://gitea:3000"
+      GITEA_RUNNER_REGISTRATION_TOKEN: "${RUNNER_TOKEN}"
+      GITEA_RUNNER_NAME: "local-runner"
+      GITEA_RUNNER_LABELS: "ubuntu-latest:docker://catthehacker/ubuntu:act-22.04"
+    volumes:
+      - runner-data:/data
+      - ./runner-config.yaml:/config/runner-config.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - gitea-net
+    restart: unless-stopped
+
+volumes:
+  gitea-data:
+  runner-data:
+
+networks:
+  gitea-net:
+    name: attrition-ci-net

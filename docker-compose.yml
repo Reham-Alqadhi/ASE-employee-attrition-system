@@ -1,0 +1,35 @@
+# Application stack.
+#
+# Staging and production differ only in the published port, the data volume and the
+# session key. That is what lets the pipeline deploy the same image to both without
+# rebuilding it.
+
+services:
+  app:
+    build: .
+    image: attrition-system:${TAG:-latest}
+    container_name: attrition-app
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - app-data:/app/data
+    environment:
+      # Generate a real key for anything beyond a local run:
+      #   python -c "import secrets; print(secrets.token_urlsafe(32))"
+      ATTRITION_SECRET_KEY: "${ATTRITION_SECRET_KEY:-local-development-key-change-me}"
+      ATTRITION_ENV: "${ATTRITION_ENV:-development}"
+      ATTRITION_DB: /app/data/attrition.db
+      ATTRITION_MODEL: /app/model/model.json
+      ATTRITION_SEED_DEMO: "${ATTRITION_SEED_DEMO:-true}"
+    restart: unless-stopped
+
+    # Container hardening. These three lines are part of the DevSecOps controls
+    # described in the documentation, not decoration.
+    security_opt:
+      - no-new-privileges:true     # the process cannot acquire new privileges
+    read_only: true                # the image filesystem cannot be modified at runtime
+    tmpfs:
+      - /tmp                       # the only writable area besides the data volume
+
+volumes:
+  app-data:

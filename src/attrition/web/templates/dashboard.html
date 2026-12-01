@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% from "_macros.html" import band_chip, percent %}
+
+{% block heading %}Dashboard{% endblock %}
+{% block lede %}
+  <p>
+    {% if scope %}
+      Attrition risk across {{ scope }}, based on the most recent assessment of each employee.
+    {% else %}
+      Attrition risk across the organisation, based on the most recent assessment of each employee.
+    {% endif %}
+  </p>
+{% endblock %}
+
+{% block headaction %}
+  <a class="btn" href="/export/risk-report.csv" download>Export risk report (CSV)</a>
+{% endblock %}
+
+{% block content %}
+{% set counts = overview.counts %}
+{% set total = overview.total %}
+
+<div class="stack">
+
+  <section class="panel">
+    <div class="panel__head">
+      <h2>Where the workforce stands</h2>
+      <p>{{ total }} employee{{ '' if total == 1 else 's' }} in view</p>
+    </div>
+    <div class="panel__body">
+      {% if total %}
+        <div class="ribbon" role="img"
+             aria-label="{{ counts['High'] }} high risk, {{ counts['Medium'] }} medium,
+                         {{ counts['Low'] }} low, {{ counts['Not assessed'] }} not assessed">
+          {% for key, css in [('High','is-high'), ('Medium','is-medium'),
+                              ('Low','is-low'), ('Not assessed','is-none')] %}
+            {% if counts[key] %}
+              <span class="{{ css }}" style="width: {{ (counts[key] / total * 100)|round(2) }}%"></span>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <ul class="ribbon-key">
+          <li><i style="background:var(--high)"></i>
+              <div><b>{{ counts['High'] }}</b><small> high risk</small></div></li>
+          <li><i style="background:var(--medium)"></i>
+              <div><b>{{ counts['Medium'] }}</b><small> medium</small></div></li>
+          <li><i style="background:var(--low)"></i>
+              <div><b>{{ counts['Low'] }}</b><small> low</small></div></li>
+          <li><i style="background:#c3c9d1"></i>
+              <div><b>{{ counts['Not assessed'] }}</b><small> not assessed</small></div></li>
+        </ul>
+      {% else %}
+        <div class="empty">
+          <b>No employee records yet</b>
+          {% if is_hr %}Import a spreadsheet or add the first employee to begin.
+          {% else %}Records for your department have not been added yet.{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <div class="cols--wide cols">
+
+    <section class="panel">
+      <div class="panel__head">
+        <h2>Needs attention</h2>
+        <p>Highest assessed risk first</p>
+      </div>
+      {% if watchlist %}
+        <div class="panel__body panel__body--flush">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th class="num">Risk</th>
+                <th>Band</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in watchlist %}
+                <tr>
+                  <td>
+                    <a class="rowlink" href="/employees/{{ row.employee_id }}">{{ row.full_name }}</a>
+                    <span class="sub">{{ row.employee_no }} &middot; {{ row.job_role }}</span>
+                  </td>
+                  <td>{{ row.department }}</td>
+                  <td class="num">{{ percent(row.probability) }}</td>
+                  <td>{{ band_chip(row.band) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">
+          <b>Nothing is flagged</b>
+          No employee in view is currently at medium or high risk.
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="panel__head">
+        <h2>Not assessed yet</h2>
+        <p>{{ unassessed|length }} waiting</p>
+      </div>
+      {% if unassessed %}
+        <div class="panel__body panel__body--flush">
+          <table>
+            <tbody>
+              {% for row in unassessed[:8] %}
+                <tr>
+                  <td>
+                    <a class="rowlink" href="/employees/{{ row.employee_id }}">{{ row.full_name }}</a>
+                    <span class="sub">{{ row.department }}</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">
+          <b>All assessed</b>
+          Every employee in view has a risk result.
+        </div>
+      {% endif %}
+    </section>
+
+  </div>
+</div>
+{% endblock %}

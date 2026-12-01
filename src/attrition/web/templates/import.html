@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block heading %}Import data{% endblock %}
+{% block lede %}
+  <p>
+    Load many employees at once from a spreadsheet. Valid rows are saved; rows with a
+    problem are listed below with the reason, so the file can be corrected and sent again.
+  </p>
+{% endblock %}
+
+{% block content %}
+<div class="cols--wide cols">
+
+  <section class="panel">
+    <div class="panel__head">
+      <h2>Choose a file</h2>
+      <p>CSV or Excel, up to 5 MB</p>
+    </div>
+    <div class="panel__body">
+
+      {% if error %}<p class="flash flash--error" role="alert">{{ error }}</p>{% endif %}
+
+      <form method="post" action="/import" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field">
+          <label for="file">Employee file</label>
+          <input id="file" name="file" type="file" accept=".csv,.xlsx,.xlsm">
+        </div>
+        <div class="formrow formrow--end">
+          <button class="btn" type="submit">Import file</button>
+        </div>
+      </form>
+
+      {% if report %}
+        <div class="report" style="margin-top: 24px; border-top: 1px solid var(--rule-soft); padding-top: 20px">
+          <div class="report__line">
+            <b>{{ report.accepted_count }}</b>
+            <span>record{{ '' if report.accepted_count == 1 else 's' }} saved</span>
+          </div>
+          <div class="report__line">
+            <b style="color: {{ 'var(--high)' if report.rejected_count else 'inherit' }}">
+              {{ report.rejected_count }}</b>
+            <span>row{{ '' if report.rejected_count == 1 else 's' }} rejected</span>
+          </div>
+
+          {% if report.rejected %}
+            <ul class="rejects">
+              {% for row_number, reason in report.rejected %}
+                <li><b>Row {{ row_number }}</b> &ndash; {{ reason }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      {% endif %}
+
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head"><h2>Required columns</h2></div>
+    <div class="panel__body panel__body--flush">
+      <table>
+        <tbody>
+          <tr><td>employee_no</td><td class="sub" style="margin:0">Unique per employee</td></tr>
+          <tr><td>full_name</td><td class="sub" style="margin:0">Text</td></tr>
+          <tr><td>department</td><td class="sub" style="margin:0">Text</td></tr>
+          <tr><td>job_role</td><td class="sub" style="margin:0">Text</td></tr>
+          <tr><td>age</td><td class="sub" style="margin:0">18 to 70</td></tr>
+          <tr><td>monthly_income</td><td class="sub" style="margin:0">Greater than zero</td></tr>
+          <tr><td>years_at_company</td><td class="sub" style="margin:0">Number</td></tr>
+          <tr><td>job_satisfaction</td><td class="sub" style="margin:0">1 to 4</td></tr>
+          <tr><td>overtime</td><td class="sub" style="margin:0">yes or no</td></tr>
+          <tr><td>distance_from_home</td><td class="sub" style="margin:0">Kilometres</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

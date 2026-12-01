@@ -1,0 +1,12 @@
+{
+  "version": "hr-attrition-1.0",
+  "intercept": -0.9,
+  "weights": {
+    "age": -0.16,
+    "monthly_income": -0.36,
+    "years_at_company": -0.25,
+    "job_satisfaction": -0.32,
+    "overtime": 0.50,
+    "distance_from_home": 0.18
+  }
+}

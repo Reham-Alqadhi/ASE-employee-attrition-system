@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block heading %}{{ 'Add employee' if mode == 'new' else 'Edit employee' }}{% endblock %}
+{% block lede %}
+  <p>
+    Every field is required. The record is checked before it is saved, and all problems
+    are reported together rather than one at a time.
+  </p>
+{% endblock %}
+
+{% block content %}
+
+{# One macro so every field renders its own error the same way. #}
+{% macro field(name, label, hint='', kind='text') %}
+  <div class="field {% if errors.get(name) %}field--bad{% endif %}">
+    <label for="{{ name }}">
+      {{ label }}
+      {% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
+    </label>
+    {% if kind == 'overtime' %}
+      <select id="{{ name }}" name="{{ name }}">
+        <option value="no"  {% if values[name] in ['no', 'False', '0', ''] %}selected{% endif %}>No</option>
+        <option value="yes" {% if values[name] in ['yes', 'True', '1'] %}selected{% endif %}>Yes</option>
+      </select>
+    {% elif kind == 'satisfaction' %}
+      <select id="{{ name }}" name="{{ name }}">
+        <option value="">Choose</option>
+        {% for n in [1, 2, 3, 4] %}
+          <option value="{{ n }}" {% if values[name] == n|string %}selected{% endif %}>{{ n }}</option>
+        {% endfor %}
+      </select>
+    {% else %}
+      <input id="{{ name }}" name="{{ name }}" type="{{ kind }}"
+             value="{{ values[name] }}"
+             {% if kind == 'number' %}step="any"{% endif %}>
+    {% endif %}
+    {% if errors.get(name) %}<span class="err">{{ label }} {{ errors[name] }}.</span>{% endif %}
+  </div>
+{% endmacro %}
+
+<section class="panel" style="max-width: 760px">
+  <div class="panel__head">
+    <h2>Employee details</h2>
+    <p>These six measures at the bottom are the inputs the prediction model expects</p>
+  </div>
+  <div class="panel__body">
+
+    {% if errors %}
+      <p class="flash flash--error" role="alert">Check the {{ errors|length }} highlighted field{{ 's' if errors|length != 1 else '' }} before saving.</p>
+    {% endif %}
+
+    <form method="post" novalidate
+          action="{{ '/employees/new' if mode == 'new' else '/employees/' ~ employee.id ~ '/edit' }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="grid2">
+        {{ field('employee_no', 'Employee number', 'As it appears in the HR system') }}
+        {{ field('full_name', 'Full name') }}
+        {{ field('department', 'Department') }}
+        {{ field('job_role', 'Job role') }}
+      </div>
+
+      <div class="grid2">
+        {{ field('age', 'Age', 'Between 18 and 70', 'number') }}
+        {{ field('monthly_income', 'Monthly income', 'In SAR', 'number') }}
+        {{ field('years_at_company', 'Years at company', '', 'number') }}
+        {{ field('job_satisfaction', 'Job satisfaction', '1 is lowest, 4 is highest', 'satisfaction') }}
+        {{ field('overtime', 'Works overtime', '', 'overtime') }}
+        {{ field('distance_from_home', 'Distance from home', 'In kilometres', 'number') }}
+      </div>
+
+      <div class="formrow formrow--end">
+        <a class="btn btn--quiet"
+           href="{{ '/employees' if mode == 'new' else '/employees/' ~ employee.id }}">Cancel</a>
+        <button class="btn" type="submit">
+          {{ 'Add employee' if mode == 'new' else 'Save changes' }}
+        </button>
+      </div>
+    </form>
+
+  </div>
+</section>
+{% endblock %}

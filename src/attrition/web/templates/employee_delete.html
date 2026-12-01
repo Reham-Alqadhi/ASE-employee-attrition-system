@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block heading %}Delete {{ employee.full_name }}{% endblock %}
+{% block lede %}
+  <p>{{ employee.employee_no }} &middot; {{ employee.job_role }}, {{ employee.department }}</p>
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel__head">
+    <h2>Confirm deletion</h2>
+    <p>This cannot be undone</p>
+  </div>
+  <div class="panel__body">
+    <p>
+      The record of <b>{{ employee.full_name }}</b> will be removed together with
+      {{ assessment_count }} assessment{{ '' if assessment_count == 1 else 's' }} and
+      {{ follow_up_count }} follow-up action{{ '' if follow_up_count == 1 else 's' }}.
+    </p>
+    <form method="post" action="/employees/{{ employee.id }}/delete" class="formrow" style="margin-top: 20px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn--danger-solid" type="submit">Delete employee</button>
+      <a class="btn btn--quiet" href="/employees/{{ employee.id }}">Cancel</a>
+    </form>
+  </div>
+</section>
+{% endblock %}

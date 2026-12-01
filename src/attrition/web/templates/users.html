@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block heading %}Accounts{% endblock %}
+{% block lede %}
+  <p>
+    HR staff create the accounts of department managers here. A manager sees only the
+    employees of the department chosen for the account.
+  </p>
+{% endblock %}
+
+{% block content %}
+<div class="grid2" style="align-items: start">
+
+  <section class="panel">
+    <div class="panel__head">
+      <h2>Add a department manager</h2>
+      <p>The password is shown to nobody, so give it to the manager yourself</p>
+    </div>
+    <div class="panel__body">
+      {% if errors %}
+        <p class="flash flash--error" role="alert">Check the {{ errors|length }} highlighted field{{ 's' if errors|length != 1 else '' }} before saving.</p>
+      {% endif %}
+      {% if not departments %}
+        <p>There are no departments yet. Add or import employees first, because a manager account is tied to a department that has employees.</p>
+      {% else %}
+      <form method="post" action="/users" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="field {% if errors.get('username') %}field--bad{% endif %}">
+          <label for="username">Username <span class="hint">For example sales.manager</span></label>
+          <input id="username" name="username" type="text" autocomplete="off" value="{{ values.username }}">
+          {% if errors.get('username') %}<span class="err">Username {{ errors['username'] }}.</span>{% endif %}
+        </div>
+
+        <div class="field {% if errors.get('department') %}field--bad{% endif %}">
+          <label for="department">Department</label>
+          <select id="department" name="department">
+            <option value="">Choose</option>
+            {% for d in departments %}
+              <option value="{{ d }}" {% if values.department == d %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.get('department') %}<span class="err">Department {{ errors['department'] }}.</span>{% endif %}
+        </div>
+
+        <div class="field {% if errors.get('password') %}field--bad{% endif %}">
+          <label for="password">Password <span class="hint">At least 8 characters</span></label>
+          <input id="password" name="password" type="password" autocomplete="new-password">
+          {% if errors.get('password') %}<span class="err">Password {{ errors['password'] }}.</span>{% endif %}
+        </div>
+
+        <div class="field {% if errors.get('confirm') %}field--bad{% endif %}">
+          <label for="confirm">Confirm password</label>
+          <input id="confirm" name="confirm" type="password" autocomplete="new-password">
+          {% if errors.get('confirm') %}<span class="err">Confirmation {{ errors['confirm'] }}.</span>{% endif %}
+        </div>
+
+        <div class="formrow formrow--end">
+          <button class="btn" type="submit">Create manager account</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head">
+      <h2>Existing accounts</h2>
+      <p>{{ accounts|length }} in total</p>
+    </div>
+    <table class="table">
+      <thead><tr><th>Username</th><th>Role</th><th>Department</th></tr></thead>
+      <tbody>
+        {% for a in accounts %}
+          <tr>
+            <td>{{ a.username }}</td>
+            <td>{{ 'HR staff' if a.role == 'hr_staff' else 'Department manager' }}</td>
+            <td>{{ a.department or 'All departments' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+</div>
+{% endblock %}

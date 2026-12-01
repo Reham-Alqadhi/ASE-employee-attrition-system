@@ -1,0 +1,556 @@
+/* ============================================================================
+   Employee Attrition Prediction System - interface styles
+
+   Design rule that governs this file: the interface is colour-silent. Greys and
+   ink carry structure and hierarchy; the three risk colours are the only hues in
+   the product and they appear nowhere except where risk is being stated. A red
+   element therefore always means "high risk" and never means "primary button".
+
+   Type: one grotesque family for the interface, with tabular figures so columns
+   of numbers align. Georgia is used in exactly one place - the sentence that
+   interprets a risk result for a person - so machine output and human
+   explanation are visibly different kinds of text.
+   ============================================================================ */
+
+:root {
+  --ink:        #14171c;
+  --ink-soft:   #2b3038;
+  --paper:      #eff1f3;
+  --surface:    #ffffff;
+  --rule:       #d8dce1;
+  --rule-soft:  #e8ebee;
+  --text:       #14171c;
+  --muted:      #5b636e;
+  --faint:      #878f9a;
+
+  /* The only hues in the system. */
+  --high:       #b3261e;
+  --high-wash:  #fbeceb;
+  --medium:     #8f5a06;
+  --medium-wash:#fdf3e3;
+  --low:        #1c6b4a;
+  --low-wash:   #e9f4ef;
+
+  --focus:      #2f6feb;
+
+  --rail:       232px;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+          Arial, "Noto Sans", sans-serif;
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  font-feature-settings: "tnum" 1, "cv05" 1;
+}
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- shell */
+
+.shell { display: flex; min-height: 100vh; }
+
+.rail {
+  width: var(--rail);
+  flex: 0 0 var(--rail);
+  background: var(--ink);
+  color: #c9ced6;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.rail__mark {
+  padding: 26px 22px 22px;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+}
+.rail__mark b {
+  display: block;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.012em;
+  line-height: 1.3;
+}
+.rail__mark span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #79828f;
+}
+
+.rail__nav { padding: 14px 12px; display: flex; flex-direction: column; gap: 2px; }
+
+.rail__link {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 14px;
+  color: #c9ced6;
+}
+.rail__link:hover { background: rgba(255,255,255,.06); color: #fff; }
+.rail__link[aria-current="page"] {
+  background: rgba(255,255,255,.11);
+  color: #fff;
+  font-weight: 560;
+}
+
+.rail__foot {
+  margin-top: auto;
+  padding: 16px 22px 22px;
+  border-top: 1px solid rgba(255,255,255,.09);
+  font-size: 13px;
+}
+.rail__who { color: #fff; font-weight: 560; }
+.rail__role { color: #79828f; font-size: 12px; margin-bottom: 10px; }
+
+.rail__signout {
+  background: none;
+  border: 1px solid rgba(255,255,255,.22);
+  color: #c9ced6;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.rail__signout:hover { background: rgba(255,255,255,.08); color: #fff; }
+
+.main { flex: 1 1 auto; min-width: 0; }
+
+.wrap { max-width: 1120px; padding: 0 36px 72px; margin: 0 auto; }
+
+/* --------------------------------------------------------- page header */
+
+.pagehead {
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  padding: 34px 36px 20px;
+  margin-bottom: 30px;
+}
+.pagehead__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.pagehead h1 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 620;
+  letter-spacing: -.022em;
+}
+.pagehead p { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 62ch; }
+
+/* ---------------------------------------------------------------- flash */
+
+.flash {
+  margin: 0 0 24px;
+  padding: 11px 15px;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  background: var(--surface);
+  font-size: 14px;
+}
+.flash--error { border-left-color: var(--high); }
+
+/* --------------------------------------------------------------- panel */
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+.panel__head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--rule-soft);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.panel__head h2 { margin: 0; font-size: 15px; font-weight: 620; letter-spacing: -.008em; }
+.panel__head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.panel__body { padding: 20px; }
+.panel__body--flush { padding: 0; }
+
+.stack { display: grid; gap: 22px; }
+.cols { display: grid; gap: 22px; grid-template-columns: 1fr 1fr; align-items: start; }
+.cols--wide { grid-template-columns: 1.55fr 1fr; }
+
+/* --------------------------------------------------- the risk ribbon
+   A single proportional bar. It answers the dashboard's only real question -
+   how much of the workforce needs attention - without a legend-heavy chart. */
+
+.ribbon { display: flex; height: 13px; border-radius: 7px; overflow: hidden; background: var(--rule-soft); }
+.ribbon span { display: block; }
+.ribbon .is-high   { background: var(--high); }
+.ribbon .is-medium { background: var(--medium); }
+.ribbon .is-low    { background: var(--low); }
+.ribbon .is-none   { background: #c3c9d1; }
+
+.ribbon-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 18px;
+  padding: 0;
+  list-style: none;
+}
+.ribbon-key li { display: flex; align-items: baseline; gap: 9px; }
+.ribbon-key i {
+  width: 9px; height: 9px; border-radius: 2px; flex: none;
+  transform: translateY(-1px);
+}
+.ribbon-key b { font-size: 19px; font-weight: 620; letter-spacing: -.02em; }
+.ribbon-key small { color: var(--muted); font-size: 13px; }
+
+/* ----------------------------------------------------------- the score
+   The probability is the largest piece of type in the product. It is the one
+   number a user is here to read, so it is set like a headline, not a stat. */
+
+.score { display: flex; align-items: flex-start; gap: 26px; }
+.score__figure {
+  font-size: 58px;
+  line-height: .94;
+  font-weight: 640;
+  letter-spacing: -.045em;
+}
+.score__figure sub {
+  font-size: 19px;
+  font-weight: 520;
+  letter-spacing: -.01em;
+  vertical-align: baseline;
+  color: var(--muted);
+}
+.score__meta { padding-top: 6px; }
+.score__meta p { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+
+.score.is-high   .score__figure { color: var(--high); }
+.score.is-medium .score__figure { color: var(--medium); }
+.score.is-low    .score__figure { color: var(--low); }
+
+.band {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.band--high   { background: var(--high-wash);   color: var(--high);   border-color: #f0cfcc; }
+.band--medium { background: var(--medium-wash); color: var(--medium); border-color: #efddba; }
+.band--low    { background: var(--low-wash);    color: var(--low);    border-color: #c8e2d6; }
+.band--none   { background: #f1f3f5; color: var(--muted); border-color: var(--rule); }
+
+/* --------------------------------------------------- the factor chart
+   The signature element. Factors sit on a centre axis: a bar to the right in the
+   risk colour raises the risk, a bar to the left in green lowers it. One glance
+   shows both what is wrong and what is holding the employee in place. */
+
+.factors { display: grid; gap: 11px; }
+
+.factor { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 14px; }
+.factor__name { font-size: 13.5px; color: var(--ink-soft); }
+
+/* A faint band for the full range, with a solid rule marking the zero axis, so a
+   one-sided result still reads as "everything pushes the same way". */
+.factor__track {
+  position: relative;
+  height: 20px;
+  background: #f4f5f7;
+  border-radius: 3px;
+}
+.factor__track::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  bottom: -1px;
+  width: 1px;
+  background: var(--faint);
+}
+.factor__bar {
+  position: absolute;
+  top: 3px;
+  height: 14px;
+  border-radius: 2px;
+  min-width: 2px;
+}
+.factor__bar--up   { left: 50%; background: var(--high); }
+.factor__bar--down { right: 50%; background: var(--low); }
+
+.factor__axis {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 14px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.factor__axis div { display: flex; justify-content: space-between; }
+
+/* The one serif in the product: the sentence that interprets the result. */
+.reading {
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 0;
+  max-width: 68ch;
+}
+
+/* --------------------------------------------------------------- lists */
+
+.actions { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.actions li {
+  padding: 13px 0;
+  border-top: 1px solid var(--rule-soft);
+  font-size: 14px;
+  display: flex;
+  gap: 12px;
+}
+.actions li:first-child { border-top: 0; }
+.actions__n {
+  flex: none;
+  width: 22px;
+  color: var(--faint);
+  font-size: 13px;
+}
+
+.log { list-style: none; margin: 0; padding: 0; }
+.log li { padding: 12px 0; border-top: 1px solid var(--rule-soft); font-size: 14px; }
+.log li:first-child { border-top: 0; }
+.log time { display: block; color: var(--faint); font-size: 12.5px; margin-top: 3px; }
+
+/* -------------------------------------------------------------- tables */
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+thead th {
+  text-align: left;
+  font-weight: 560;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 11px 20px;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+tbody td { padding: 13px 20px; border-bottom: 1px solid var(--rule-soft); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #fafbfc; }
+td.num, th.num { text-align: right; }
+
+.rowlink { text-decoration: none; font-weight: 540; }
+.rowlink:hover { text-decoration: underline; text-underline-offset: 2px; }
+.sub { display: block; color: var(--faint); font-size: 12.5px; margin-top: 2px; }
+
+/* ---------------------------------------------------- group bar (insights) */
+
+.gbar { height: 11px; border-radius: 2px; background: var(--ink-soft); min-width: 2px; }
+.gbar--high { background: var(--high); }
+.gbar--medium { background: var(--medium); }
+.gbar--low { background: var(--low); }
+
+/* --------------------------------------------------------------- forms */
+
+.field { margin-bottom: 18px; }
+.field > label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 540;
+  margin-bottom: 6px;
+}
+.hint { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+
+input[type="text"], input[type="number"], input[type="password"], input[type="search"],
+select, textarea, input[type="file"] {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 11px;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+}
+textarea { resize: vertical; min-height: 78px; }
+input:focus, select:focus, textarea:focus { border-color: var(--focus); }
+
+.field--bad input, .field--bad select { border-color: var(--high); }
+.err { display: block; color: var(--high); font-size: 12.5px; margin-top: 5px; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+
+.btn {
+  display: inline-block;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 540;
+  padding: 9px 17px;
+  border-radius: 7px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--ink-soft); }
+.btn--quiet { background: var(--surface); color: var(--ink); border-color: var(--rule); }
+.btn--quiet:hover { background: #f5f6f8; }
+.btn--danger { color: var(--high); border-color: var(--high); }
+.btn--danger:hover { background: var(--high-wash); }
+.btn--danger-solid { background: var(--high); border-color: var(--high); color: #fff; }
+.btn--danger-solid:hover { background: #8f1f19; }
+.btn--full { width: 100%; text-align: center; }
+
+.formrow { display: flex; gap: 10px; align-items: center; }
+.formrow--end { justify-content: flex-end; margin-top: 8px; }
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rule-soft);
+  flex-wrap: wrap;
+}
+.toolbar input[type="search"] { max-width: 280px; }
+.toolbar select { max-width: 180px; }
+
+.empty { padding: 44px 20px; text-align: center; color: var(--muted); font-size: 14px; }
+.empty b { display: block; color: var(--text); font-size: 15px; margin-bottom: 5px; }
+
+.report { font-size: 14px; }
+.report__line { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; }
+.report__line b { font-size: 24px; font-weight: 620; letter-spacing: -.02em; }
+.rejects { margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.rejects li { padding: 8px 0; border-top: 1px solid var(--rule-soft); color: var(--muted); }
+.rejects li b { color: var(--text); font-weight: 560; }
+
+/* --------------------------------------------------------------- login
+   Split screen. The left panel shows the subject of the product literally: a
+   grid of employees in which some have faded out. */
+
+.signin { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; }
+
+.signin__art {
+  background: var(--ink);
+  color: #fff;
+  padding: 56px 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.signin__art h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 620;
+  letter-spacing: -.034em;
+  max-width: 13ch;
+}
+.signin__art p {
+  margin: 18px 0 0;
+  color: #9aa3ae;
+  font-size: 15px;
+  max-width: 44ch;
+  line-height: 1.6;
+}
+.signin__course { font-size: 13px; color: #79828f; }
+
+.matrix { display: grid; grid-template-columns: repeat(18, 1fr); gap: 9px; max-width: 360px; }
+.matrix i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #4a525d;
+}
+.matrix i.is-gone { background: transparent; box-shadow: inset 0 0 0 1px #343b45; }
+.matrix i.is-risk { background: var(--high); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .matrix i { animation: settle .5s ease-out both; }
+}
+@keyframes settle { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+
+.signin__form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+  background: var(--surface);
+}
+.signin__card { width: 100%; max-width: 352px; }
+.signin__card h2 { margin: 0 0 6px; font-size: 22px; font-weight: 620; letter-spacing: -.02em; }
+.signin__card > p { margin: 0 0 26px; color: var(--muted); font-size: 14px; }
+
+.alert {
+  border: 1px solid #f0cfcc;
+  background: var(--high-wash);
+  color: var(--high);
+  font-size: 13.5px;
+  padding: 10px 13px;
+  border-radius: 7px;
+  margin-bottom: 18px;
+}
+
+.demo {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule-soft);
+  font-size: 13px;
+  color: var(--muted);
+}
+.demo code { font-size: 12.5px; color: var(--ink-soft); }
+
+/* ------------------------------------------------------------- message */
+
+.message { max-width: 520px; margin: 90px auto; text-align: center; }
+.message h1 { font-size: 23px; font-weight: 620; letter-spacing: -.02em; margin: 0 0 10px; }
+.message p { color: var(--muted); margin: 0 0 24px; }
+
+/* ----------------------------------------------------------- responsive */
+
+@media (max-width: 900px) {
+  .cols, .cols--wide, .grid2 { grid-template-columns: 1fr; }
+  .signin { grid-template-columns: 1fr; }
+  .signin__art { padding: 36px 24px; gap: 32px; }
+  .signin__art h1 { font-size: 30px; }
+}
+
+@media (max-width: 760px) {
+  .shell { flex-direction: column; }
+  .rail { width: 100%; flex: none; height: auto; position: static; }
+  .rail__nav { flex-direction: row; flex-wrap: wrap; }
+  .rail__foot { margin-top: 0; display: flex; align-items: center; gap: 14px; }
+  .rail__role { margin-bottom: 0; }
+  .wrap, .pagehead { padding-left: 18px; padding-right: 18px; }
+  .pagehead__inner { flex-direction: column; align-items: flex-start; }
+  .factor { grid-template-columns: 110px 1fr; }
+  .factor__axis { grid-template-columns: 110px 1fr; }
+  .score { flex-direction: column; gap: 14px; }
+  table { font-size: 13.5px; }
+  thead th, tbody td { padding-left: 14px; padding-right: 14px; }
+}

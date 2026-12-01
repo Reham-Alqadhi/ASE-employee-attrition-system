@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% from "_macros.html" import band_chip, percent, factor_chart %}
+
+{% block heading %}{{ employee.full_name }}{% endblock %}
+{% block lede %}
+  <p>{{ employee.employee_no }} &middot; {{ employee.job_role }}, {{ employee.department }}</p>
+{% endblock %}
+
+{% block headaction %}
+  <div class="formrow">
+    {% if is_hr %}
+      <a class="btn btn--quiet" href="/employees/{{ employee.id }}/edit">Edit record</a>
+      <a class="btn btn--quiet btn--danger" href="/employees/{{ employee.id }}/delete">Delete</a>
+    {% endif %}
+    <form method="post" action="/employees/{{ employee.id }}/assess">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn" type="submit">
+        {{ 'Assess again' if latest else 'Assess risk' }}
+      </button>
+    </form>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="stack">
+
+  {# ---------------------------------------------------------- the result #}
+  <section class="panel">
+    <div class="panel__head">
+      <h2>Attrition risk</h2>
+      {% if latest %}
+        <p>Model {{ latest.model_version }} &middot; {{ latest.created_at[:16]|replace('T', ' ') }}</p>
+      {% endif %}
+    </div>
+
+    {% if latest %}
+      <div class="panel__body">
+        <div class="score is-{{ latest.band|lower }}">
+          <div class="score__figure">
+            {{ '%.0f'|format(latest.probability * 100) }}<sub>%</sub>
+          </div>
+          <div class="score__meta">
+            {{ band_chip(latest.band) }}
+            <p>Estimated probability that this employee leaves within the next year.</p>
+          </div>
+        </div>
+
+        {% if latest.factors %}
+          <div style="margin: 26px 0 18px">
+            {{ factor_chart(latest.factors) }}
+          </div>
+          <p class="reading">{{ reading }}</p>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <b>No assessment yet</b>
+        Choose &ldquo;Assess risk&rdquo; to send this record to the prediction model.
+      </div>
+    {% endif %}
+  </section>
+
+  <div class="cols">
+
+    {# ------------------------------------------------------ suggestions #}
+    <section class="panel">
+      <div class="panel__head">
+        <h2>Suggested next steps</h2>
+        <p>Drawn from the factors above</p>
+      </div>
+      <div class="panel__body">
+        {% if recommendations %}
+          <ol class="actions">
+            {% for item in recommendations %}
+              <li><span class="actions__n">{{ loop.index }}</span><span>{{ item }}</span></li>
+            {% endfor %}
+          </ol>
+        {% elif latest %}
+          <div class="empty" style="padding: 18px 0">
+            <b>Nothing to act on</b>
+            This employee is at low risk, so no retention action is suggested.
+          </div>
+        {% else %}
+          <div class="empty" style="padding: 18px 0">
+            Suggestions appear once the employee has been assessed.
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    {# ----------------------------------------------------- the record #}
+    <section class="panel">
+      <div class="panel__head"><h2>Employee record</h2></div>
+      <div class="panel__body panel__body--flush">
+        <table>
+          <tbody>
+            <tr><td>Age</td><td class="num">{{ employee.age }}</td></tr>
+            <tr><td>Monthly income</td><td class="num">{{ '{:,.0f}'.format(employee.monthly_income) }}</td></tr>
+            <tr><td>Years at company</td><td class="num">{{ employee.years_at_company }}</td></tr>
+            <tr><td>Job satisfaction</td><td class="num">{{ employee.job_satisfaction }} of 4</td></tr>
+            <tr><td>Overtime</td><td class="num">{{ 'Yes' if employee.overtime else 'No' }}</td></tr>
+            <tr><td>Distance from home</td><td class="num">{{ employee.distance_from_home }} km</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="cols">
+
+    {# ------------------------------------------------------- follow-ups #}
+    <section class="panel">
+      <div class="panel__head">
+        <h2>Follow-up actions</h2>
+        <p>What has been done about this employee</p>
+      </div>
+      <div class="panel__body">
+        <form method="post" action="/employees/{{ employee.id }}/follow-up">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="field">
+            <label for="action">Record an action</label>
+            <textarea id="action" name="action"
+                      placeholder="For example: met with the employee on Sunday to review workload."></textarea>
+          </div>
+          <div class="formrow formrow--end">
+            <button class="btn" type="submit">Save action</button>
+          </div>
+        </form>
+
+        {% if follow_ups %}
+          <ul class="log" style="margin-top: 18px; border-top: 1px solid var(--rule-soft); padding-top: 4px">
+            {% for item in follow_ups %}
+              <li>
+                {{ item.action }}
+                <time>{{ item.author }} &middot; {{ item.created_at[:16]|replace('T', ' ') }}</time>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </section>
+
+    {# ---------------------------------------------------------- history #}
+    <section class="panel">
+      <div class="panel__head">
+        <h2>Assessment history</h2>
+        <p>{{ history|length }} recorded</p>
+      </div>
+      {% if history %}
+        <div class="panel__body panel__body--flush">
+          <table>
+            <thead>
+              <tr><th>Date</th><th class="num">Risk</th><th>Band</th><th>Model</th></tr>
+            </thead>
+            <tbody>
+              {% for item in history %}
+                <tr>
+                  <td>{{ item.created_at[:16]|replace('T', ' ') }}</td>
+                  <td class="num">{{ percent(item.probability) }}</td>
+                  <td>{{ band_chip(item.band) }}</td>
+                  <td><span class="sub" style="margin:0">{{ item.model_version }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">Every assessment is kept here, so a change in risk over time is visible.</div>
+      {% endif %}
+    </section>
+
+  </div>
+</div>
+{% endblock %}

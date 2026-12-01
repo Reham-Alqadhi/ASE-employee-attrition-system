@@ -1,0 +1,133 @@
+# CI/CD pipeline, run by the self-hosted Gitea Actions runner.
+#
+# The pipeline is the quality gate for the project: nothing reaches the staging
+# environment unless every check below has passed. The three jobs run in order, and a
+# failure in one stops the ones after it.
+#
+#   quality  - style, tests with a coverage floor, and three security checks
+#   build    - build the image and prove the built container actually serves traffic
+#   deploy   - start the new image on the staging port and verify it is healthy
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+
+  # ---------------------------------------------------------------- quality
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      # actions/setup-python is deliberately NOT used. It downloads a prebuilt Python,
+      # and no such build is published for linux/arm64, so the step fails on an Apple
+      # Silicon machine. The Python already present in the runner image is used instead.
+      #
+      # That Python may be a minor version behind the 3.11 the container image ships.
+      # Parity with production is proved by the build job below, which builds the real
+      # image and proves the container it produces serves traffic.
+      - name: Create the environment
+        run: |
+          python3 --version
+          apt-get update -qq && apt-get install -y -qq python3-venv >/dev/null 2>&1 || true
+          python3 -m venv /tmp/ci-venv
+          /tmp/ci-venv/bin/python -m pip install --upgrade pip --quiet
+          /tmp/ci-venv/bin/python -m pip install -r requirements-dev.txt --quiet
+
+      # Every tool is called by its path inside the environment, so nothing depends on
+      # where pip happens to place its console scripts on this runner image.
+      - name: Lint (ruff)
+        run: /tmp/ci-venv/bin/ruff check .
+
+      - name: Unit and integration tests, with a coverage floor
+        run: /tmp/ci-venv/bin/pytest --cov=src/attrition --cov-report=term-missing --cov-fail-under=70
+
+      # ---- security checks (DevSecOps) ----
+
+      - name: Static application security testing (bandit)
+        run: /tmp/ci-venv/bin/bandit -r src/attrition -c bandit.yaml
+
+      - name: Dependency vulnerability scan (pip-audit)
+        run: /tmp/ci-venv/bin/pip-audit --requirement requirements.txt --strict
+
+      - name: Secret scan (detect-secrets)
+        # Compares the findings with the audited baseline by file and hash, so a moved
+        # line or a new timestamp does not fail the build. A new finding does.
+        run: /tmp/ci-venv/bin/python scripts/check_secrets.py
+
+  # ------------------------------------------------------------------ build
+  build:
+    runs-on: ubuntu-latest
+    needs: quality
+    # The runner already mounts the Docker socket into every job container, so the job
+    # must not mount it a second time. Doing so fails with "Duplicate mount point".
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      # The job image has no Docker client, only the socket of the host daemon.
+      - name: Install the Docker client
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends docker.io >/dev/null
+          docker version --format 'client {{.Client.Version}}, server {{.Server.Version}}'
+
+      - name: Build the image
+        run: docker build -t attrition-system:${{ github.sha }} -t attrition-system:latest .
+
+      - name: Smoke test the built container
+        run: |
+          docker rm -f attrition-smoke 2>/dev/null || true
+          docker run -d --name attrition-smoke -p 8099:8000 \
+            -e ATTRITION_SECRET_KEY=smoke-test-key \
+            attrition-system:${{ github.sha }}
+          for attempt in $(seq 1 30); do
+            if docker exec attrition-smoke python -c \
+                 "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"; then
+              echo "the container is serving traffic"
+              break
+            fi
+            if [ "$attempt" = "30" ]; then
+              echo "the container never became healthy"
+              docker logs attrition-smoke
+              exit 1
+            fi
+            sleep 2
+          done
+          docker rm -f attrition-smoke
+
+  # ----------------------------------------------------------------- deploy
+  deploy-staging:
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install the Docker client
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends docker.io >/dev/null
+
+      - name: Start the new image on the staging port
+        run: |
+          docker rm -f attrition-staging 2>/dev/null || true
+          docker run -d --name attrition-staging --restart unless-stopped \
+            -p 8080:8000 \
+            -e ATTRITION_SECRET_KEY=staging-key-replace-me \
+            -v attrition-staging-data:/app/data \
+            attrition-system:latest
+
+      - name: Verify the staging deployment is healthy
+        run: |
+          sleep 6
+          docker exec attrition-staging python -c \
+            "import urllib.request;assert urllib.request.urlopen('http://127.0.0.1:8000/health').status==200"
+          echo "staging is live on port 8080"
