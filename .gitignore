@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# The local database is created on first start and is never committed.
+data/*.db
+
+# Environment files hold the session key and must never reach the repository.
+.env
+*.env
